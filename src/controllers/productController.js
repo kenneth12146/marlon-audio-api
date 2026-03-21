@@ -144,7 +144,6 @@ const updateProduct = async (req, res) => {
 const deleteProduct = async (req, res) => {
   const { id } = req.params;
   try {
-    // Las imágenes y variantes se borran en cascada si la FK tiene ON DELETE CASCADE
     const { rowCount } = await db.query('DELETE FROM products WHERE id = $1', [id]);
     if (rowCount === 0) {
       return res.status(404).json({ error: 'Producto no encontrado' });
@@ -156,17 +155,17 @@ const deleteProduct = async (req, res) => {
   }
 };
 
-// Agregar imagen a producto (admin)
+// Agregar imagen a producto (admin) - MODIFICADO: usa productId de params
 const addProductImage = async (req, res) => {
-  const { product_id, image_url, is_main, order_index } = req.body;
+  const { productId } = req.params;  // ← Cambio: de params, no de body
+  const { image_url, is_main, order_index } = req.body;
   try {
     if (is_main) {
-      // Quitar is_main de otras imágenes del mismo producto
-      await db.query('UPDATE product_images SET is_main = false WHERE product_id = $1', [product_id]);
+      await db.query('UPDATE product_images SET is_main = false WHERE product_id = $1', [productId]);
     }
     const { rows } = await db.query(
       'INSERT INTO product_images (product_id, image_url, is_main, order_index) VALUES ($1, $2, $3, $4) RETURNING *',
-      [product_id, image_url, is_main, order_index]
+      [productId, image_url, is_main, order_index]
     );
     res.status(201).json(rows[0]);
   } catch (error) {

@@ -18,7 +18,7 @@ router.get('/', authMiddleware, getAllProducts);
 router.post('/', authMiddleware, createProduct);
 router.put('/:id', authMiddleware, updateProduct);
 router.delete('/:id', authMiddleware, deleteProduct);
-router.post('/images', authMiddleware, addProductImage);
+router.post('/:productId/images', authMiddleware, addProductImage);  // ← Cambiada
 router.delete('/images/:id', authMiddleware, deleteProductImage);
 
 module.exports = router;
